@@ -1,6 +1,7 @@
 name: Test formula
 
-# Installs the formula on both Mac architectures with the real `brew install`.
+# Installs the formula on both Mac and both Linux architectures with the real
+# `brew install`.
 # Runs on every push, including the version bumps that muundo's homebrew.yml
 # workflow commits here.
 on:
@@ -17,10 +18,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        os: [macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Linux runners carry Homebrew but not on PATH.
+      - name: Homebrew on PATH (Linux)
+        if: runner.os == 'Linux'
+        run: echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
 
       # Homebrew downloads without credentials. Skip rather than fail, and say
       # why, while the formula still holds the placeholder checksums it ships
