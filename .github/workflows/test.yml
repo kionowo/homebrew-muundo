@@ -1,0 +1,53 @@
+name: Test formula
+
+# Installs the formula on both Mac architectures with the real `brew install`.
+# Runs on every push, including the version bumps that muundo's homebrew.yml
+# workflow commits here.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Homebrew downloads without credentials. Skip rather than fail, and say
+      # why, while the formula still holds the placeholder checksums it ships
+      # with, or while the release is not public (muundo is a private
+      # repository until its first release is published).
+      - name: Check the release is real and publicly downloadable
+        id: reachable
+        run: |
+          if grep -q 'sha256 "0\{64\}"' Formula/muundo.rb; then
+            echo "::warning::Formula/muundo.rb still has placeholder checksums; skipping the install test."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          v=$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/muundo.rb)
+          url="https://github.com/kionowo/muundo/releases/download/v$v/muundo-$v-aarch64-apple-darwin.tar.gz.sha256"
+          if curl -fsIL -o /dev/null "$url"; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::$url is not publicly downloadable yet; skipping the install test."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: brew install and test
+        if: steps.reachable.outputs.ok == 'true'
+        run: |
+          brew tap kionowo/muundo "$GITHUB_WORKSPACE"
+          brew install kionowo/muundo/muundo
+          brew test kionowo/muundo/muundo
+          muundo --version
+          command -v muundo-server muundo-mcp
