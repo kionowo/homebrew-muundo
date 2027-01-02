@@ -5,28 +5,28 @@
 class Muundo < Formula
   desc "Typed code graph computed from source: entities, calls, metrics, dependencies"
   homepage "https://docs.muundo.dev/"
-  version "0.2.0"
+  version "0.2.1"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
       url "https://github.com/kionowo/muundo/releases/download/v#{version}/muundo-#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "c2bf7324f63f9b06ebc5df5da302e71b1e23630b0a26bd7e2531927859885a4e"
+      sha256 "96296c1354a482fc9bbb7bb09cdf3b14aee87a1c03812399a4971a06db0b74ba"
     end
     on_intel do
       url "https://github.com/kionowo/muundo/releases/download/v#{version}/muundo-#{version}-x86_64-apple-darwin.tar.gz"
-      sha256 "d4b062af785359d8ddb34153c7ae89ef2f894eba9ed6b476ea7c25f77786cb3c"
+      sha256 "a8036112908d19b9b0eb81d4b5d97d324ca390e4ce0e50810d84c8371a3e7c73"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/kionowo/muundo/releases/download/v#{version}/muundo-#{version}-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "eed1592901264f53c3422229823b99100cd2458be6d1226f5a133a995dd0e2f1"
+      sha256 "c6dc86f63a86a8a85af7361536c55e88dc9b3c819934c3b6a671e3b201fde804"
     end
     on_intel do
       url "https://github.com/kionowo/muundo/releases/download/v#{version}/muundo-#{version}-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "77f024c27b562d570b6d8856cfe78f4862f910fe633ef1ac47142a92179e1629"
+      sha256 "3c95a0c42c6eaa5c9d47183864495a0ac7bf926294db4d8694eb83124030ebdd"
     end
   end
 
